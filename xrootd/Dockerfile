@@ -99,7 +99,7 @@ RUN dnf -y install python3 \
                    rm -rf /var/cache/dnf
 
 # Install netcat for service healthcheck
-RUN dnf -y install netcat && \
+RUN dnf -y install netcat iproute && \
                    # Clean up cache to keep layer size small
                    dnf clean all && \
                    rm -rf /var/cache/dnf
