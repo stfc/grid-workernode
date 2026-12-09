@@ -58,13 +58,14 @@ if [[ -z "${ISGATEWAY}" ]]; then
 else
     export XrdSecSSSKT=/etc/gateway/sss.keytab.grp
     fileno=$((RANDOM % 999))
-    filename=$(printf 'dteam:test/test%04d' "$fileno")
+    filename=$(printf '/dteam:test/test%04d' "$fileno")
     /usr/bin/xrdfs root://localhost:1095 stat $filename > /dev/null 2>&1
     if [ "$?" -ne 0 ]; then
       echo "Gateway failed to stat"
       exit 1
     fi
 fi
+# Currently the below check does not work as ss/netstat are not installed on the gateway containers
 netstatus=`ss | awk '{print $2}' | sort | uniq -c | sort -n | grep 'CLOSE' | awk '{print $1}'`
 if [[ -z "${netstatus}" ]]; then
   echo "net ok"
