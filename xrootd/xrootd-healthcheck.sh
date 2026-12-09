@@ -1,5 +1,6 @@
 #!/bin/bash
-
+# get localhost
+local=`hostname`
 # Check gridmap file existence & age
 file=/etc/gateway/grid-mapfile
 if [ -f $file ]; then
@@ -47,7 +48,7 @@ fi
 
 # Monitor ports for both the gateway and proxy xrootd service.
 # We only need one of these monitors to succeed for the check to pass
-nc -z localhost 1094 || nc -z localhost 1095
+nc -z ${local} 1094 || nc -z ${local} 1095
 if [ "$?" -ne 0 ]; then
     echo "Gateway does not listen the required port"
     exit 1
@@ -59,7 +60,7 @@ else
     export XrdSecSSSKT=/etc/gateway/sss.keytab.grp
     fileno=$((RANDOM % 999))
     filename=$(printf 'dteam:test/test%04d' "$fileno")
-    /usr/bin/xrdfs root://localhost:1095 stat $filename > /dev/null 2>&1
+    /usr/bin/xrdfs root://${local}:1095 stat $filename > /dev/null 2>&1
     if [ "$?" -ne 0 ]; then
       echo "Gateway failed to stat"
       exit 1
