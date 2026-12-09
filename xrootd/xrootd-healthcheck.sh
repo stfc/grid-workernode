@@ -8,6 +8,7 @@ if [ -f $file ]; then
         echo "Gridmap file is too old (last modified $lastModified seconds ago)"
         exit 1
     fi
+    echo "Gridmap file ok"
 else
     echo "Gridmap file does not exist"
     exit 1
@@ -23,7 +24,6 @@ if [ ! -s /etc/gateway/hostkey.pem ]; then
     echo "hostkey.pem doesn't exist or is zero-sized"
     exit 1
 fi
-
 # Check expiry
 openssl x509 -checkend 7200 -noout -in /etc/gateway/hostcert.pem > /dev/null 2>&1
 RC=$?
@@ -39,12 +39,14 @@ if grep -v -q "DNS:\*.echo.stfc.ac.uk" <(echo $SANS); then
     exit 1
 fi
 
+echo "host cert ok"
+
 # Check the Ceph keyring
 if [ ! -s /etc/ceph/ceph.client.xrootd.keyring ]; then
     echo "Ceph keyring doesn't exist or is zero-sized"
     exit 1
 fi
-
+echo "Ceph ok"
 # Monitor ports for both the gateway and proxy xrootd service.
 # We only need one of these monitors to succeed for the check to pass
 nc -z localhost 1094 || nc -z localhost 1095
@@ -58,13 +60,16 @@ if [[ -z "${ISGATEWAY}" ]]; then
 else
     export XrdSecSSSKT=/etc/gateway/sss.keytab.grp
     fileno=$((RANDOM % 999))
-    filename=$(printf 'dteam:test/test%04d' "$fileno")
+    filename=$(printf '/dteam:test/test%04d' "$fileno")
     /usr/bin/xrdfs root://localhost:1095 stat $filename > /dev/null 2>&1
     if [ "$?" -ne 0 ]; then
       echo "Gateway failed to stat"
       exit 1
     fi
 fi
+echo "gateway stat ok"
+
+# Currently the below check does not work as ss/netstat are not installed on the gateway containers
 netstatus=`ss | awk '{print $2}' | sort | uniq -c | sort -n | grep 'CLOSE' | awk '{print $1}'`
 if [[ -z "${netstatus}" ]]; then
   echo "net ok"
